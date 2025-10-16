@@ -1,0 +1,342 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║              EVENT MANAGEMENT SYSTEM - ARCHITECTURE DIAGRAM                   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+═══════════════════════════════════════════════════════════════════════════════
+ USER INTERFACE FLOW
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           NAVIGATION BAR                                     │
+│  Home  |  Events  |  Privacy                                                │
+└─────────────────────────────────────────────────────────────────────────────┘
+                      │
+                      │ Click "Events"
+                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          EVENT INDEX PAGE                                    │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐                        │
+│  │  Event Card │  │  Event Card │  │  Event Card │                        │
+│  │  [Details]  │  │  [Details]  │  │  [Details]  │                        │
+│  │  [Delete]   │  │  [Delete]   │  │  [Delete]   │                        │
+│  └─────────────┘  └─────────────┘  └─────────────┘                        │
+│                                                                               │
+│  [Create New Event]  ← Click to create                                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+                      │
+                      │
+                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         CREATE EVENT PAGE                                    │
+│                                                                               │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │  EVENT INFORMATION SECTION                                           │   │
+│  │  ├─ Title, Year                                                      │   │
+│  │  ├─ Dates (From/To)                                                  │   │
+│  │  ├─ Location                                                          │   │
+│  │  ├─ Description                                                       │   │
+│  │  ├─ Image Upload                                                      │   │
+│  │  └─ Publish Toggle                                                    │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                                                               │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │  SUB-EVENTS SECTION                    [Add Sub-Event] ← Click       │   │
+│  │                                                                       │   │
+│  │  ┌─────────────────────────────────────────────────────────┐        │   │
+│  │  │  Sub-Event #1                           [Remove] ← Click │        │   │
+│  │  │  ├─ Title, Day                                            │        │   │
+│  │  │  ├─ Date                                                  │        │   │
+│  │  │  ├─ Location                                              │        │   │
+│  │  │  └─ Extra Fields                                          │        │   │
+│  │  └─────────────────────────────────────────────────────────┘        │   │
+│  │                                                                       │   │
+│  │  ┌─────────────────────────────────────────────────────────┐        │   │
+│  │  │  Sub-Event #2                           [Remove]         │        │   │
+│  │  │  └─ ... (same structure)                                 │        │   │
+│  │  └─────────────────────────────────────────────────────────┘        │   │
+│  │                                                                       │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                                                               │
+│  [Back]  [Create Event] ← Click to submit                                   │
+└─────────────────────────────────────────────────────────────────────────────┘
+                      │
+                      │ Form Submit
+                      ▼
+              ✅ Event Created!
+                      │
+                      ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                      EVENT DETAILS PAGE                                      │
+│  ┌─────────────────────────────────────────────────────────────────┐       │
+│  │  [Event Image]                                                   │       │
+│  │  Event Title                                    [Published]      │       │
+│  │  Year: 2024  |  Location: San Francisco                         │       │
+│  │  Dates: Mar 15 - Mar 17, 2024                                   │       │
+│  │  Description: ...                                                │       │
+│  └─────────────────────────────────────────────────────────────────┘       │
+│                                                                               │
+│  ┌─────────────────────────────────────────────────────────────────┐       │
+│  │  SUB-EVENTS (3)                                                  │       │
+│  │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────┐│       │
+│  │  │ Opening Keynote │  │ Workshop A      │  │ Closing Session ││       │
+│  │  │ Day 1, Main Hall│  │ Day 1, Room A   │  │ Day 1, Main Hall││       │
+│  │  └─────────────────┘  └─────────────────┘  └─────────────────┘│       │
+│  └─────────────────────────────────────────────────────────────────┘       │
+│                                                                               │
+│  [Back to List]  [Delete Event]                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+ TECHNICAL ARCHITECTURE
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           PRESENTATION LAYER                                 │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │  RAZOR VIEWS                                                         │   │
+│  │  ├─ Create.cshtml    (Dynamic form with SubEvent management)        │   │
+│  │  ├─ Index.cshtml     (Event cards list)                             │   │
+│  │  ├─ Details.cshtml   (Event details with SubEvents)                 │   │
+│  │  └─ Delete.cshtml    (Delete confirmation)                          │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                  │                                           │
+│                                  ▼                                           │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │  JAVASCRIPT (event-create.js)                                        │   │
+│  │  ├─ addSubEvent()        - Adds new sub-event card                  │   │
+│  │  ├─ removeSubEvent()     - Removes sub-event card                   │   │
+│  │  ├─ updateSubEventNumbers() - Re-indexes sub-events                 │   │
+│  │  └─ validateForm()       - Client-side validation                   │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                  │
+                        HTTP POST/GET Requests
+                                  │
+                                  ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          APPLICATION LAYER                                   │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │  DTOs (Data Transfer Objects)                                        │   │
+│  │  ├─ EventDto          - Event data with SubEventDto list            │   │
+│  │  │   ├─ Title, Year, Dates, Location                                │   │
+│  │  │   ├─ Description, ImageFile                                      │   │
+│  │  │   ├─ IsCurrentPublished                                          │   │
+│  │  │   └─ SubEvents: List<SubEventDto>                               │   │
+│  │  │                                                                   │   │
+│  │  └─ SubEventDto       - SubEvent data                               │   │
+│  │      ├─ Title, Day, Date                                            │   │
+│  │      ├─ Location                                                     │   │
+│  │      └─ ExtraFields                                                  │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                  │                                           │
+│                                  ▼                                           │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │  CONTROLLER (EventController.cs)                                     │   │
+│  │  ├─ GET Create()         - Returns create form                      │   │
+│  │  ├─ POST Create(dto)     - Handles form submission                  │   │
+│  │  │   ├─ Validates data                                              │   │
+│  │  │   ├─ Uploads image                                               │   │
+│  │  │   ├─ Creates Event entity                                        │   │
+│  │  │   ├─ Creates SubEvent entities                                   │   │
+│  │  │   └─ Saves to database                                           │   │
+│  │  ├─ GET Index()          - Lists all events                         │   │
+│  │  ├─ GET Details(id)      - Shows event details                      │   │
+│  │  └─ POST Delete(id)      - Deletes event & sub-events               │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                  │
+                          Entity Framework Core
+                                  │
+                                  ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                            DOMAIN LAYER                                      │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │  ENTITIES                                                            │   │
+│  │                                                                       │   │
+│  │  ┌─────────────────────────────────────────────────────────┐        │   │
+│  │  │  BaseEntity                                              │        │   │
+│  │  │  ├─ Id: Guid                                             │        │   │
+│  │  │  ├─ CreatedAt: DateTime                                  │        │   │
+│  │  │  └─ UpdatedAt: DateTime?                                 │        │   │
+│  │  └─────────────────────────────────────────────────────────┘        │   │
+│  │                      ▲                                                │   │
+│  │                      │ Inherits                                       │   │
+│  │                      │                                                │   │
+│  │  ┌─────────────────────────────────────────────────────────┐        │   │
+│  │  │  Event : BaseEntity                                      │        │   │
+│  │  │  ├─ Title: string                                        │        │   │
+│  │  │  ├─ Year: int                                            │        │   │
+│  │  │  ├─ From, To: DateTime?                                  │        │   │
+│  │  │  ├─ Location, Description: string?                       │        │   │
+│  │  │  ├─ ImagePath: string?                                   │        │   │
+│  │  │  ├─ IsCurrentPublished: bool                             │        │   │
+│  │  │  └─ SubEvents: ICollection<SubEvent>  ─────┐            │        │   │
+│  │  └─────────────────────────────────────────────┼───────────┘        │   │
+│  │                                                 │                     │   │
+│  │                                                 │ One-to-Many         │   │
+│  │                                                 │ Relationship        │   │
+│  │                                                 ▼                     │   │
+│  │  ┌─────────────────────────────────────────────────────────┐        │   │
+│  │  │  SubEvent : BaseEntity                               │        │   │
+│  │  │  ├─ EventId: Guid (Foreign Key)                         │        │   │
+│  │  │  ├─ Event: Event (Navigation Property)                  │        │   │
+│  │  │  ├─ Title: string                                        │        │   │
+│  │  │  ├─ Day: string                                          │        │   │
+│  │  │  ├─ Date: DateTime?                                      │        │   │
+│  │  │  ├─ Location: string                                     │        │   │
+│  │  │  └─ ExtraFields: string?                                 │        │   │
+│  │  └─────────────────────────────────────────────────────────┘        │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                  │                                           │
+│                                  ▼                                           │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │  DbContext (LaborShare)                                              │   │
+│  │  ├─ DbSet<Event> Events                                              │   │
+│  │  └─ DbSet<SubEvent> SubEvents                                        │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                  │
+                          EF Core Migrations
+                                  │
+                                  ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                          DATA LAYER                                          │
+│  ┌─────────────────────────────────────────────────────────────────────┐   │
+│  │  POSTGRESQL DATABASE                                                 │   │
+│  │                                                                       │   │
+│  │  ┌──────────────────────────────┐                                    │   │
+│  │  │  Events Table                │                                    │   │
+│  │  │  ├─ Id (UUID, PK)            │                                    │   │
+│  │  │  ├─ Title (VARCHAR)          │                                    │   │
+│  │  │  ├─ Year (INTEGER)           │                                    │   │
+│  │  │  ├─ From, To (TIMESTAMP)     │                                    │   │
+│  │  │  ├─ Location (VARCHAR)       │                                    │   │
+│  │  │  ├─ Description (TEXT)       │                                    │   │
+│  │  │  ├─ ImagePath (VARCHAR)      │────┐                               │   │
+│  │  │  ├─ IsCurrentPublished (BOOL)│    │                               │   │
+│  │  │  ├─ CreatedAt (TIMESTAMP)    │    │                               │   │
+│  │  │  └─ UpdatedAt (TIMESTAMP)    │    │                               │   │
+│  │  └──────────────────────────────┘    │                               │   │
+│  │                                       │ FK Relationship                │   │
+│  │                                       │ ON DELETE CASCADE              │   │
+│  │                                       ▼                                │   │
+│  │  ┌──────────────────────────────┐                                    │   │
+│  │  │  SubEvents Table             │                                    │   │
+│  │  │  ├─ Id (UUID, PK)            │                                    │   │
+│  │  │  ├─ EventId (UUID, FK) ──────┘                                    │   │
+│  │  │  ├─ Title (VARCHAR)          │                                    │   │
+│  │  │  ├─ Day (VARCHAR)            │                                    │   │
+│  │  │  ├─ Date (TIMESTAMP)         │                                    │   │
+│  │  │  ├─ Location (VARCHAR)       │                                    │   │
+│  │  │  ├─ ExtraFields (TEXT)       │                                    │   │
+│  │  │  ├─ CreatedAt (TIMESTAMP)    │                                    │   │
+│  │  │  └─ UpdatedAt (TIMESTAMP)    │                                    │   │
+│  │  └──────────────────────────────┘                                    │   │
+│  │                                                                       │   │
+│  │  Indexes:                                                             │   │
+│  │  - IX_Events_Year                                                    │   │
+│  │  - IX_Events_IsCurrentPublished                                      │   │
+│  │  - IX_SubEvents_EventId                                              │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+ DATA FLOW - CREATE EVENT EXAMPLE
+═══════════════════════════════════════════════════════════════════════════════
+
+1. USER ACTION
+   User fills form and clicks "Create Event"
+   ├─ Event: "Tech Conference 2024"
+   └─ SubEvents: ["Opening Keynote", "Workshop A", "Closing Session"]
+
+2. CLIENT-SIDE (JavaScript)
+   event-create.js validates form
+   ├─ Checks required fields
+   ├─ Validates data format
+   └─ Submits form if valid
+
+3. HTTP POST
+   Form data posted to /Event/Create
+   ├─ EventDto with nested SubEventDto list
+   └─ Image file (multipart/form-data)
+
+4. CONTROLLER
+   EventController.Create(EventDto dto)
+   ├─ Validates ModelState
+   ├─ Handles image upload → /uploads/events/unique-name.jpg
+   ├─ Maps EventDto → Event entity
+   ├─ Maps SubEventDto[] → SubEvent entities
+   └─ Adds to DbContext
+
+5. ENTITY FRAMEWORK CORE
+   SaveChangesAsync()
+   ├─ Generates SQL INSERT for Event
+   ├─ Generates SQL INSERT for each SubEvent
+   └─ Executes in transaction
+
+6. DATABASE
+   PostgreSQL executes queries
+   ├─ INSERT INTO Events (...)
+   └─ INSERT INTO SubEvents (...) × 3
+
+7. RESPONSE
+   Redirects to /Event/Index
+   ├─ Shows success message
+   └─ Displays new event in card layout
+
+═══════════════════════════════════════════════════════════════════════════════
+ KEY DESIGN DECISIONS
+═══════════════════════════════════════════════════════════════════════════════
+
+1. SINGLE-PAGE DYNAMIC CREATION
+   ✅ Better UX than multi-step process
+   ✅ No context switching
+   ✅ Faster completion time
+
+2. TEMPLATE-BASED SUB-EVENT RENDERING
+   ✅ Clean HTML template
+   ✅ Easy to maintain
+   ✅ Proper MVC model binding
+
+3. CASCADE DELETE
+   ✅ Deleting Event auto-deletes SubEvents
+   ✅ Database integrity maintained
+   ✅ No orphaned records
+
+4. GUID PRIMARY KEYS
+   ✅ Distributed system ready
+   ✅ No sequential ID exposure
+   ✅ Better for security
+
+5. OPTIONAL VS REQUIRED FIELDS
+   ✅ Flexible data entry
+   ✅ Core fields required (Title, Year)
+   ✅ Enhanced fields optional
+
+═══════════════════════════════════════════════════════════════════════════════
+ SCALABILITY CONSIDERATIONS
+═══════════════════════════════════════════════════════════════════════════════
+
+CURRENT:
+  • Single database
+  • File-based image storage
+  • Synchronous operations
+
+FUTURE ENHANCEMENTS:
+  • Cloud storage (AWS S3, Azure Blob)
+  • Caching layer (Redis)
+  • Async/await throughout
+  • API endpoints for mobile apps
+  • Message queue for notifications
+  • CDN for images
+
+═══════════════════════════════════════════════════════════════════════════════
+
+This architecture provides:
+  ✓ Clean separation of concerns
+  ✓ Maintainable codebase
+  ✓ Scalable foundation
+  ✓ Testable components
+  ✓ Production-ready code
+
+═══════════════════════════════════════════════════════════════════════════════

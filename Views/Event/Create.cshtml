@@ -1,0 +1,248 @@
+@using Final_Project.DTOs
+@{
+    ViewData["Title"] = "Create Event";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@model EventDto
+
+<div class="content__header content__boxed overlapping">
+    <div class="content__wrap">
+        <h1 class="page-title mb-0 mt-2">Event Management</h1>
+        <p class="lead">
+            Create a new event with sub-events
+        </p>
+    </div>
+</div>
+
+<div class="content__boxed">
+    <div class="content__wrap">
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <form id="eventForm" class="row g-3 needs-validation" asp-action="Create" asp-controller="Event" method="post" enctype="multipart/form-data">
+                            
+                            <!-- Event Details Section -->
+                            <div class="col-12">
+                                <h4 class="border-bottom pb-2 mb-3">
+                                    <i class="bi bi-calendar-event me-2"></i>Event Information
+                                </h4>
+                            </div>
+
+                            <!-- Title -->
+                            <div class="col-md-6 pt-3">
+                                <label asp-for="Title" class="form-label fw-bold">Event Title *</label>
+                                <input asp-for="Title" class="form-control" placeholder="Enter event title" />
+                                <span asp-validation-for="Title" class="text-danger"></span>
+                            </div>
+
+                            <!-- Year -->
+                            <div class="col-md-6 pt-3">
+                                <label asp-for="Year" class="form-label fw-bold">Year *</label>
+                                <input asp-for="Year" type="number" class="form-control" placeholder="2024" min="1900" max="2100" />
+                                <span asp-validation-for="Year" class="text-danger"></span>
+                            </div>
+
+                            <!-- From Date -->
+                            <div class="col-md-6 pt-3">
+                                <label asp-for="From" class="form-label fw-bold">Start Date</label>
+                                <input asp-for="From" type="date" class="form-control" />
+                                <span asp-validation-for="From" class="text-danger"></span>
+                            </div>
+
+                            <!-- To Date -->
+                            <div class="col-md-6 pt-3">
+                                <label asp-for="To" class="form-label fw-bold">End Date</label>
+                                <input asp-for="To" type="date" class="form-control" />
+                                <span asp-validation-for="To" class="text-danger"></span>
+                            </div>
+
+                            <!-- Location -->
+                            <div class="col-md-6 pt-3">
+                                <label asp-for="Location" class="form-label fw-bold">Location</label>
+                                <input asp-for="Location" class="form-control" placeholder="Event location" />
+                                <span asp-validation-for="Location" class="text-danger"></span>
+                            </div>
+
+                            <!-- Image Upload -->
+                            <div class="col-md-6 pt-3">
+                                <label class="form-label fw-bold">Event Image</label>
+                                <input type="file" name="ImageFile" id="ImageFile" class="form-control" accept="image/*" />
+                                <small class="text-muted">Recommended size: 1200x600px</small>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="col-md-12 pt-3">
+                                <label asp-for="Description" class="form-label fw-bold">Description</label>
+                                <textarea asp-for="Description" class="form-control" rows="4" placeholder="Event description..."></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                            </div>
+
+                            <!-- Is Current Published -->
+                            <div class="col-md-12 pt-3">
+                                <div class="form-check form-switch">
+                                    <input asp-for="IsCurrentPublished" class="form-check-input" type="checkbox" role="switch" />
+                                    <label asp-for="IsCurrentPublished" class="form-check-label fw-bold">
+                                        Publish Event Immediately
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- SubEvents Section -->
+                            <div class="col-12 mt-5">
+                                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
+                                    <h4 class="mb-0">
+                                        <i class="bi bi-calendar2-event me-2"></i>Sub-Events
+                                    </h4>
+                                    <button type="button" class="btn btn-success btn-sm" id="addSubEventBtn">
+                                        <i class="bi bi-plus-circle me-1"></i>Add Sub-Event
+                                    </button>
+                                </div>
+                                <p class="text-muted mb-3">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Add sub-events to organize your event into smaller sessions or activities
+                                </p>
+                            </div>
+
+                            <!-- SubEvents Container -->
+                            <div class="col-12" id="subEventsContainer">
+                                <!-- SubEvents will be added here dynamically -->
+                            </div>
+
+                            <!-- Validation Errors -->
+                            @if (ViewBag.Errors != null)
+                            {
+                                <div class="col-12">
+                                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                        <h5 class="alert-heading">
+                                            <i class="bi bi-exclamation-triangle me-2"></i>Please fix the following errors:
+                                        </h5>
+                                        <ul class="mb-0">
+                                            @foreach (var error in ViewBag.Errors)
+                                            {
+                                                <li>@error</li>
+                                            }
+                                        </ul>
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- Buttons -->
+                            <div class="col-12 pt-4 d-flex gap-2">
+                                <a asp-action="Index" asp-controller="Event" class="btn btn-secondary btn-lg">
+                                    <i class="bi bi-arrow-left me-1"></i>Back
+                                </a>
+                                <button class="btn btn-primary btn-lg" type="submit">
+                                    <i class="bi bi-check-circle me-1"></i>Create Event
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SubEvent Template (Hidden) -->
+<template id="subEventTemplate">
+    <div class="card mb-3 sub-event-card" data-sub-event-index="{{index}}">
+        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">
+                <i class="bi bi-calendar2-check me-2"></i>Sub-Event #<span class="sub-event-number">{{number}}</span>
+            </h6>
+            <button type="button" class="btn btn-danger btn-sm remove-sub-event">
+                <i class="bi bi-trash me-1"></i>Remove
+            </button>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <!-- SubEvent Title -->
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Title *</label>
+                    <input type="text" name="SubEvents[{{index}}].Title" class="form-control" placeholder="Sub-event title" required />
+                </div>
+
+                <!-- SubEvent Day -->
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Day *</label>
+                    <input type="text" name="SubEvents[{{index}}].Day" class="form-control" placeholder="e.g., Monday, Day 1" required />
+                </div>
+
+                <!-- SubEvent Date -->
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Date</label>
+                    <input type="date" name="SubEvents[{{index}}].Date" class="form-control" />
+                </div>
+
+                <!-- SubEvent Location -->
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Location *</label>
+                    <input type="text" name="SubEvents[{{index}}].Location" class="form-control" placeholder="Sub-event location" required />
+                </div>
+
+                <!-- SubEvent Extra Fields -->
+                <div class="col-md-12">
+                    <label class="form-label fw-bold">Additional Notes</label>
+                    <textarea name="SubEvents[{{index}}].ExtraFields" class="form-control" rows="2" placeholder="Any additional information..."></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+@section Scripts {
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/js/event-create.js"></script>
+}
+
+<style>
+    .sub-event-card {
+        border-left: 4px solid #0d6efd;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+
+    .sub-event-card:hover {
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        transform: translateY(-2px);
+    }
+
+    .sub-event-card .card-header {
+        background-color: #f8f9fa !important;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .remove-sub-event:hover {
+        transform: scale(1.05);
+    }
+
+    .form-label.fw-bold {
+        color: #495057;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+
+    #addSubEventBtn {
+        transition: all 0.3s ease;
+    }
+
+    #addSubEventBtn:hover {
+        transform: scale(1.05);
+    }
+
+    .alert {
+        border-left: 4px solid;
+    }
+
+    .alert-danger {
+        border-left-color: #dc3545;
+    }
+</style>
