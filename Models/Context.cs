@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Final_Project.Models
@@ -17,6 +17,11 @@ namespace Final_Project.Models
         public DbSet<Skill> Skills { get; set; }
 
         public DbSet<Documentation> Documentations { get; set; }
+
+        public DbSet<Event> Events { get; set; }
+
+        public DbSet<SubEvent> SubEvents { get; set; }
+
         public LaborShare(DbContextOptions options) : base(options)
         {
 

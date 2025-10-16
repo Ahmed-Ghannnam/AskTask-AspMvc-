@@ -1,0 +1,211 @@
+@model Final_Project.Models.Event
+@{
+    ViewData["Title"] = "Event Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="content__header content__boxed overlapping">
+    <div class="content__wrap">
+        <h1 class="page-title mb-0 mt-2">@Model.Title</h1>
+        <p class="lead">
+            Event Details
+        </p>
+    </div>
+</div>
+
+<div class="content__boxed">
+    <div class="content__wrap">
+        <div class="row mb-3">
+            <div class="col-12">
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Back to List
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card mb-4">
+                    @if (!string.IsNullOrEmpty(Model.ImagePath))
+                    {
+                        <img src="@Model.ImagePath" class="card-img-top" alt="@Model.Title" style="max-height: 400px; object-fit: cover;">
+                    }
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h2 class="card-title mb-0">@Model.Title</h2>
+                            @if (Model.IsCurrentPublished)
+                            {
+                                <span class="badge bg-success">Published</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Draft</span>
+                            }
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <p class="mb-2">
+                                    <strong><i class="bi bi-calendar3 me-2"></i>Year:</strong> @Model.Year
+                                </p>
+                            </div>
+                            @if (!string.IsNullOrEmpty(Model.Location))
+                            {
+                                <div class="col-md-6">
+                                    <p class="mb-2">
+                                        <strong><i class="bi bi-geo-alt me-2"></i>Location:</strong> @Model.Location
+                                    </p>
+                                </div>
+                            }
+                        </div>
+
+                        @if (Model.From.HasValue || Model.To.HasValue)
+                        {
+                            <div class="row mb-3">
+                                @if (Model.From.HasValue)
+                                {
+                                    <div class="col-md-6">
+                                        <p class="mb-2">
+                                            <strong><i class="bi bi-calendar-check me-2"></i>Start Date:</strong> @Model.From.Value.ToString("MMMM dd, yyyy")
+                                        </p>
+                                    </div>
+                                }
+                                @if (Model.To.HasValue)
+                                {
+                                    <div class="col-md-6">
+                                        <p class="mb-2">
+                                            <strong><i class="bi bi-calendar-x me-2"></i>End Date:</strong> @Model.To.Value.ToString("MMMM dd, yyyy")
+                                        </p>
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.Description))
+                        {
+                            <hr />
+                            <h5><i class="bi bi-info-circle me-2"></i>Description</h5>
+                            <p class="text-muted">@Model.Description</p>
+                        }
+                    </div>
+                </div>
+
+                <!-- SubEvents Section -->
+                @if (Model.SubEvents != null && Model.SubEvents.Any())
+                {
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h4 class="mb-0">
+                                <i class="bi bi-calendar2-event me-2"></i>Sub-Events (@Model.SubEvents.Count)
+                            </h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                @foreach (var subEvent in Model.SubEvents.OrderBy(s => s.Date))
+                                {
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card h-100 border-start border-primary border-4">
+                                            <div class="card-body">
+                                                <h5 class="card-title">@subEvent.Title</h5>
+                                                <p class="card-text mb-2">
+                                                    <strong><i class="bi bi-calendar-day me-2"></i>Day:</strong> @subEvent.Day
+                                                </p>
+                                                @if (subEvent.Date.HasValue)
+                                                {
+                                                    <p class="card-text mb-2">
+                                                        <strong><i class="bi bi-calendar3 me-2"></i>Date:</strong> @subEvent.Date.Value.ToString("MMMM dd, yyyy")
+                                                    </p>
+                                                }
+                                                <p class="card-text mb-2">
+                                                    <strong><i class="bi bi-geo-alt me-2"></i>Location:</strong> @subEvent.Location
+                                                </p>
+                                                @if (!string.IsNullOrEmpty(subEvent.ExtraFields))
+                                                {
+                                                    <hr />
+                                                    <p class="card-text text-muted small">
+                                                        <strong>Notes:</strong><br />
+                                                        @subEvent.ExtraFields
+                                                    </p>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="card">
+                        <div class="card-body text-center text-muted">
+                            <i class="bi bi-calendar-x" style="font-size: 3rem;"></i>
+                            <p class="mt-2">No sub-events have been added to this event yet.</p>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <div class="card mb-3">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">
+                            <i class="bi bi-info-circle me-2"></i>Event Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-6">Created:</dt>
+                            <dd class="col-sm-6">@Model.CreatedAt.ToString("MMM dd, yyyy")</dd>
+
+                            @if (Model.UpdatedAt.HasValue)
+                            {
+                                <dt class="col-sm-6">Updated:</dt>
+                                <dd class="col-sm-6">@Model.UpdatedAt.Value.ToString("MMM dd, yyyy")</dd>
+                            }
+
+                            <dt class="col-sm-6">Status:</dt>
+                            <dd class="col-sm-6">
+                                @if (Model.IsCurrentPublished)
+                                {
+                                    <span class="badge bg-success">Published</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Draft</span>
+                                }
+                            </dd>
+
+                            <dt class="col-sm-6">Sub-Events:</dt>
+                            <dd class="col-sm-6">
+                                <span class="badge bg-info text-dark">@Model.SubEvents.Count</span>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0">
+                            <i class="bi bi-gear me-2"></i>Actions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">
+                                <i class="bi bi-trash me-1"></i>Delete Event
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .border-start.border-primary {
+        border-left-width: 4px !important;
+    }
+</style>

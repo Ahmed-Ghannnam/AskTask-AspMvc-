@@ -1,0 +1,129 @@
+@model IEnumerable<Final_Project.Models.Event>
+@{
+    ViewData["Title"] = "Events";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="content__header content__boxed overlapping">
+    <div class="content__wrap">
+        <h1 class="page-title mb-0 mt-2">Event Management</h1>
+        <p class="lead">
+            Manage all your events and sub-events
+        </p>
+    </div>
+</div>
+
+<div class="content__boxed">
+    <div class="content__wrap">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="row mb-3">
+            <div class="col-12">
+                <a asp-action="Create" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>Create New Event
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var eventItem in Model)
+                {
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 shadow-sm event-card">
+                            @if (!string.IsNullOrEmpty(eventItem.ImagePath))
+                            {
+                                <img src="@eventItem.ImagePath" class="card-img-top" alt="@eventItem.Title" style="height: 200px; object-fit: cover;">
+                            }
+                            else
+                            {
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <i class="bi bi-calendar-event" style="font-size: 3rem; color: #ccc;"></i>
+                                </div>
+                            }
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <span class="badge bg-primary">@eventItem.Year</span>
+                                    @if (eventItem.IsCurrentPublished)
+                                    {
+                                        <span class="badge bg-success">Published</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Draft</span>
+                                    }
+                                </div>
+                                <h5 class="card-title">@eventItem.Title</h5>
+                                <p class="card-text text-muted small">
+                                    @if (eventItem.From.HasValue && eventItem.To.HasValue)
+                                    {
+                                        <i class="bi bi-calendar-range me-1"></i>
+                                        @eventItem.From.Value.ToString("MMM dd") - @eventItem.To.Value.ToString("MMM dd, yyyy")
+                                    }
+                                </p>
+                                @if (!string.IsNullOrEmpty(eventItem.Location))
+                                {
+                                    <p class="card-text text-muted small">
+                                        <i class="bi bi-geo-alt me-1"></i>@eventItem.Location
+                                    </p>
+                                }
+                                @if (!string.IsNullOrEmpty(eventItem.Description))
+                                {
+                                    <p class="card-text">
+                                        @(eventItem.Description.Length > 100 ? eventItem.Description.Substring(0, 100) + "..." : eventItem.Description)
+                                    </p>
+                                }
+                                <div class="mb-2">
+                                    <span class="badge bg-info text-dark">
+                                        <i class="bi bi-calendar2-event me-1"></i>
+                                        @eventItem.SubEvents.Count Sub-Event(s)
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="card-footer bg-transparent border-top-0">
+                                <div class="d-flex gap-2">
+                                    <a asp-action="Details" asp-route-id="@eventItem.Id" class="btn btn-sm btn-outline-primary flex-fill">
+                                        <i class="bi bi-eye me-1"></i>Details
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@eventItem.Id" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="alert alert-info" role="alert">
+                        <h5 class="alert-heading">
+                            <i class="bi bi-info-circle me-2"></i>No Events Found
+                        </h5>
+                        <p>You haven't created any events yet. Click the button above to create your first event.</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .event-card {
+        transition: all 0.3s ease;
+        border: none;
+    }
+
+    .event-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.15) !important;
+    }
+</style>
